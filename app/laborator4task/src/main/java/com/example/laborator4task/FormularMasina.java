@@ -294,6 +294,18 @@ public class FormularMasina extends AppCompatActivity {
                 culoare, an
         );
 
+        if (getIntent().hasExtra("masina_editata")) {
+            //in mod editare =>pastrez IDul original din baza de date2
+            MasinaAuto masinaVeche = getIntent().getParcelableExtra("masina_editata");
+            if (masinaVeche != null) {
+                masinaNoua.setId(masinaVeche.getId());
+            }
+        } else {
+            //sunt in modul de adaugare
+            MasinaDatabase.getInstance(this).getMasinaDao().insertMasina(masinaNoua);
+            Toast.makeText(getApplicationContext(), "Masina a fost salvata in baza de date!", Toast.LENGTH_SHORT).show();
+        }
+
 
 
         //trimit obiectul inapoi in prima fereasta

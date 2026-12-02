@@ -3,6 +3,7 @@ package com.example.laborator4task;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.ListView;
 import android.widget.Toast;
 
@@ -17,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AfisareArrayListMasini extends AppCompatActivity {
+    private List<MasinaAuto> masiniSterseBackup = new ArrayList<>();
 
     private ListView lvMasini;
     private ArrayList<MasinaAuto> listaMasini;
@@ -40,6 +42,77 @@ public class AfisareArrayListMasini extends AppCompatActivity {
             return insets;
         });
 
+        Button btnFiltreaza = findViewById(R.id.btn_filtreaza_marca);
+        btnFiltreaza.setOnClickListener(v -> {
+            // Cerinta 3: selectie din baza de date pe baza unui criteriu (marca = "Audi")
+            List<MasinaAuto> masiniFiltrate = MasinaDatabase.getInstance(this)
+                    .getMasinaDao()
+                    .getMasiniDupaMarca("Audi");
+
+            listaMasini.clear();
+            listaMasini.addAll(masiniFiltrate);
+            adapterPersonalizat.notifyDataSetChanged();
+
+            Toast.makeText(this, "Gasite in DB: " + masiniFiltrate.size() + " masini Audi", Toast.LENGTH_SHORT).show();
+        });
+
+        Button btnToate = findViewById(R.id.btn_toate_masinile);
+        btnToate.setOnClickListener(v -> {
+            // Reincarca toate masinile din DB
+            List<MasinaAuto> toateMasinile = MasinaDatabase.getInstance(this)
+                    .getMasinaDao()
+                    .getAllMasini();
+
+            listaMasini.clear();
+            listaMasini.addAll(toateMasinile);
+            adapterPersonalizat.notifyDataSetChanged();
+        });
+
+        Button btnStergeIeftine = findViewById(R.id.btn_sterge_ieftine);
+        btnStergeIeftine.setOnClickListener(v -> {
+            // 1. save in backup masinile sub 5000 inainte de stergere
+            masiniSterseBackup.clear();
+            List<MasinaAuto> toateInainte = MasinaDatabase.getInstance(this).getMasinaDao().getAllMasini();
+            for (MasinaAuto m : toateInainte) {
+                if (m.getPret() < 5000) {
+                    masiniSterseBackup.add(m);
+                }
+            }
+
+            // 2. sterg din DB
+            MasinaDatabase.getInstance(this).getMasinaDao().deleteMasiniSubPret(5000);
+
+            // 3. se reincarca lista pe ecran
+            List<MasinaAuto> masiniRamase = MasinaDatabase.getInstance(this).getMasinaDao().getAllMasini();
+            listaMasini.clear();
+            listaMasini.addAll(masiniRamase);
+            adapterPersonalizat.notifyDataSetChanged();
+
+            Toast.makeText(this, "Am sters " + masiniSterseBackup.size() + " masini sub 5000 EUR!", Toast.LENGTH_SHORT).show();
+        });
+
+        Button btnUndo = findViewById(R.id.btn_undo_stergere);
+        btnUndo.setOnClickListener(v -> {
+            if (masiniSterseBackup.isEmpty()) {
+                Toast.makeText(this, "Nu exista masini sterse de recuperat!", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            // reinsereaza in BD
+            for (MasinaAuto m : masiniSterseBackup) {
+                MasinaDatabase.getInstance(this).getMasinaDao().insertMasina(m);
+            }
+            masiniSterseBackup.clear();
+
+            // reincarca lista pe ecran
+            List<MasinaAuto> toateMasinile = MasinaDatabase.getInstance(this).getMasinaDao().getAllMasini();
+            listaMasini.clear();
+            listaMasini.addAll(toateMasinile);
+            adapterPersonalizat.notifyDataSetChanged();
+
+            Toast.makeText(this, "Masinile au fost aduse inapoi in DB!", Toast.LENGTH_SHORT).show();
+        });
+
 
         //fac legatura cu elementul vizual listview din xml
         lvMasini = findViewById(R.id.lv_masini);
@@ -54,6 +127,10 @@ public class AfisareArrayListMasini extends AppCompatActivity {
         if(listaMasini==null){
             listaMasini=new ArrayList<>();
         }
+
+        List<MasinaAuto> masiniDinDB = MasinaDatabase.getInstance(this).getMasinaDao().getAllMasini();
+        listaMasini.clear();//evita sa mi dubleze in fereastra cu afisare masinile din main+din bd
+        listaMasini.addAll(masiniDinDB);
 
         //array adapter apeleaza toString pe fiecare masina din lista ca sa o afis cum am vrut eu
 //        ArrayAdapter<MasinaAuto> adapter = new ArrayAdapter<>(
@@ -92,11 +169,22 @@ public class AfisareArrayListMasini extends AppCompatActivity {
 
 
         //cerinta4 - la long click
-        lvMasini.setOnItemLongClickListener((parent,view,position, id)->{
+//        lvMasini.setOnItemLongClickListener((parent,view,position, id)->{
+//            MasinaAuto masinaStearsa = listaMasini.remove(position);
+//            adapterPersonalizat.notifyDataSetChanged();
+//
+//            Toast.makeText(getApplicationContext(), "Am sters: " + masinaStearsa.getMarca(), Toast.LENGTH_SHORT).show();
+//            return true;
+//        });
+
+        lvMasini.setOnItemLongClickListener((parent, view, position, id) -> {
             MasinaAuto masinaStearsa = listaMasini.remove(position);
             adapterPersonalizat.notifyDataSetChanged();
 
-            Toast.makeText(getApplicationContext(), "Am sters: " + masinaStearsa.getMarca(), Toast.LENGTH_SHORT).show();
+            // Stergere din baza de date Room:
+            MasinaDatabase.getInstance(this).getMasinaDao().deleteMasina(masinaStearsa);
+
+            Toast.makeText(getApplicationContext(), "Am sters din DB: " + masinaStearsa.getMarca(), Toast.LENGTH_SHORT).show();
             return true;
         });
     }
@@ -115,6 +203,8 @@ public class AfisareArrayListMasini extends AppCompatActivity {
                 if (masinaModificata != null && idModificat != -1) {
                     // inlocuiesc  obiectul vechi cu ala modificat
                     listaMasini.set(idModificat, masinaModificata);
+
+                    MasinaDatabase.getInstance(this).getMasinaDao().updateMasina(masinaModificata);
 
                     //notific adapterul ca s-a schimbat sursa de date
                     //mi se actualizeaza ce apare pe ecran, lista cu noile valori ale masinii, dupa editare

@@ -17,6 +17,34 @@
         android:textSize="20sp"
         />
 
+    <Button
+        android:id="@+id/btn_filtreaza_marca"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="Doar Audi (DB)" />
+
+    <Button
+        android:id="@+id/btn_toate_masinile"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="8dp"
+        android:text="Toate (DB)" />
+
+    <Button
+        android:id="@+id/btn_sterge_ieftine"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="Sterge pret mai mic decat 5000€" />
+    <Button
+        android:id="@+id/btn_undo_stergere"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:text="Adu inapoi masinile sterse (Undo)" />
+
     <ListView
         android:id="@+id/lv_masini"
         android:layout_width="match_parent"

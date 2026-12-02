@@ -44,10 +44,10 @@ public class MainActivity extends AppCompatActivity {
         butonListView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (listaMasini.isEmpty()) {
-                    Toast.makeText(getApplicationContext(), "Lista este goala! Adauga mai intai o masina.", Toast.LENGTH_SHORT).show();
-                    return;
-                }
+//                if (listaMasini.isEmpty()) {
+//                    Toast.makeText(getApplicationContext(), "Lista este goala! Adauga mai intai o masina.", Toast.LENGTH_SHORT).show();
+//                    return;
+//                }
 
                 Intent it2=new Intent(getApplicationContext(), AfisareArrayListMasini.class);
                 Bundle bundle = new Bundle();
