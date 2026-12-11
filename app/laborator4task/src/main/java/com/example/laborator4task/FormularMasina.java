@@ -25,6 +25,10 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+
 public class FormularMasina extends AppCompatActivity {
 
     private EditText etMarca;
@@ -303,7 +307,9 @@ public class FormularMasina extends AppCompatActivity {
         } else {
             //sunt in modul de adaugare
             MasinaDatabase.getInstance(this).getMasinaDao().insertMasina(masinaNoua);
+            salveazaInFisier(masinaNoua);//asta s11
             Toast.makeText(getApplicationContext(), "Masina a fost salvata in baza de date!", Toast.LENGTH_SHORT).show();
+
         }
 
 
@@ -319,5 +325,20 @@ public class FormularMasina extends AppCompatActivity {
         finish();//inchide activitatea curenta si se intoarce la main
 
 
+    }
+
+    private void salveazaInFisier(MasinaAuto masina) {
+        try {
+            FileOutputStream fos = openFileOutput("masini.txt", MODE_APPEND);
+            //MODE_APPEND
+            //ca sa add la final,se pastreaza datele de dinainte in fisi
+            String linieDeSalvat = masina.toString() + "\n--------------------\n";
+            fos.write(linieDeSalvat.getBytes());
+            fos.close();
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 }

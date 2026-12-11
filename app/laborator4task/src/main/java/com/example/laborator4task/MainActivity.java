@@ -38,6 +38,19 @@ public class MainActivity extends AppCompatActivity {
         //leg xml de java
         tvrezultat=findViewById(R.id.tv_rezultat_masina);
 
+        //btn setari culori/text preferinte gen
+        Button btnSetari = findViewById(R.id.btn_deschide_setari);
+        btnSetari.setOnClickListener(v -> {
+            Intent intentSetari = new Intent(getApplicationContext(), SetariActivity.class);
+            startActivity(intentSetari);
+        });
+
+        //btn masini favorite din shared preferences
+        Button btnVeziFavorite = findViewById(R.id.btn_vezi_favorite);
+        btnVeziFavorite.setOnClickListener(v -> {
+            Intent intentFav = new Intent(getApplicationContext(), FavoriteActivity.class);
+            startActivity(intentFav);
+        });
 
         //buton de vazut lista in fereastra noua cu list view
         Button butonListView = findViewById(R.id.btn_vezi_lista);

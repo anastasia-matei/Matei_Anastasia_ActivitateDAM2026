@@ -1,6 +1,7 @@
 package com.example.laborator4task;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -178,13 +179,45 @@ public class AfisareArrayListMasini extends AppCompatActivity {
 //        });
 
         lvMasini.setOnItemLongClickListener((parent, view, position, id) -> {
-            MasinaAuto masinaStearsa = listaMasini.remove(position);
-            adapterPersonalizat.notifyDataSetChanged();
+//            MasinaAuto masinaStearsa = listaMasini.remove(position);
+//            adapterPersonalizat.notifyDataSetChanged();
+//
+//            // Stergere din baza de date Room:
+//            MasinaDatabase.getInstance(this).getMasinaDao().deleteMasina(masinaStearsa);
+//
+//            Toast.makeText(getApplicationContext(), "Am sters din DB: " + masinaStearsa.getMarca(), Toast.LENGTH_SHORT).show();
+//            return true;
 
-            // Stergere din baza de date Room:
-            MasinaDatabase.getInstance(this).getMasinaDao().deleteMasina(masinaStearsa);
 
-            Toast.makeText(getApplicationContext(), "Am sters din DB: " + masinaStearsa.getMarca(), Toast.LENGTH_SHORT).show();
+            MasinaAuto masinaSelectata = listaMasini.get(position);
+
+            SharedPreferences sp = getSharedPreferences("FavoriteMasiniPrefs", MODE_PRIVATE);
+            SharedPreferences.Editor editor = sp.edit();
+
+            // Cheie unica per masina ca sa nu se suprascrie intre ele
+            String cheieUnica = "masina_" + masinaSelectata.getId();
+
+
+
+            // Serializam campurile masinii separate prin
+            String dateMasina = masinaSelectata.getId() + ";" +
+                    masinaSelectata.getMarca() + ";" +
+                    masinaSelectata.getModel() + ";" +
+                    masinaSelectata.getPret() + ";" +
+                    masinaSelectata.getAn() + ";" +
+                    masinaSelectata.getPutere() + ";" +
+                    masinaSelectata.getTipCombustibil() + ";" +
+                    masinaSelectata.isEsteElectrica() + ";" +
+                    masinaSelectata.isAreGarantie() + ";" +
+                    masinaSelectata.getCuloare() + ";" +
+                    masinaSelectata.getDataITP() + ";" +
+                    masinaSelectata.getRating();
+
+
+            editor.putString(cheieUnica, dateMasina);
+            editor.apply();
+
+            Toast.makeText(getApplicationContext(), "Adaugata la favorite: " + masinaSelectata.getMarca(), Toast.LENGTH_SHORT).show();
             return true;
         });
     }

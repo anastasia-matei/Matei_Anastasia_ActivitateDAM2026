@@ -30,10 +30,22 @@
     />
 
     <Button
+        android:id="@+id/btn_vezi_favorite"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Vezi masini favorite" />
+
+    <Button
         android:id="@+id/btn_vezi_imagini_retea"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Deschide Imagini din Retea" />
+
+    <Button
+        android:id="@+id/btn_deschide_setari"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Setari aspect text" />
 
     <TextView
         android:id="@+id/tv_rezultat_masina"
